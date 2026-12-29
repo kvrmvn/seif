@@ -1,0 +1,58 @@
+name: Сборка
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: build, cancel-in-progress: true }
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Проверки в симуляторе
+        run: |
+          mkdir -p out; set -o pipefail
+          ID=$(xcrun simctl list devices available | grep -E 'iPhone 1[5-9]' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project Seif.xcodeproj -scheme Seif -destination "id=$ID" -derivedDataPath dd -resultBundlePath out/result.xcresult CODE_SIGN_IDENTITY=- 2>&1 | tee out/test.log | grep -E "error:|warning: unre|Test Case|Executed|\*\* " || (tail -60 out/test.log; exit 1)
+      - name: Снимки экранов
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path out/result.xcresult --output-path out/shots || true
+          rm -rf out/result.xcresult; grep -E "error:" out/test.log | sort -u | head -60 > out/errors.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: check, path: out, retention-days: 5 }
+
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Сборка без подписи (подписывает AltStore вашим Apple ID)
+        run: |
+          set -o pipefail; mkdir -p out/Payload
+          xcodebuild build -project Seif.xcodeproj -scheme Seif -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build.log | grep -E "error:|\*\* " || (tail -60 build.log; exit 1)
+          cp -R dd/Build/Products/Release-iphoneos/Seif.app out/Payload/
+          (cd out && zip -qry Seif.ipa Payload)
+          lipo -info out/Payload/Seif.app/Seif; plutil -p out/Payload/Seif.app/Info.plist; ls -l out/Seif.ipa
+          ! strings out/Payload/Seif.app/Seif | grep -q "openForDemo"
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: out/Seif.ipa, retention-days: 5 }
+
+  release:
+    needs: [test, ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ipa }
+      - name: Выпуск, если такой версии ещё нет
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(grep -oE 'MARKETING_VERSION: "[^"]+"' project.yml | cut -d'"' -f2)
+          gh release view "v$V" >/dev/null 2>&1 && { echo "v$V уже выпущена"; exit 0; }
+          gh release create "v$V" Seif.ipa --target "$GITHUB_SHA" --title "Сейф $V" --notes "Файл для AltStore. Подписывается вашим Apple ID при установке."

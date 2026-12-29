@@ -1,0 +1,50 @@
+name: Seif
+options:
+  bundleIdPrefix: com.kvrmvn
+  deploymentTarget: { iOS: "16.0" }
+  developmentLanguage: ru
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Seif:
+    type: application
+    platform: iOS
+    sources: [Seif]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kvrmvn.seif
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Seif/Info.plist
+      properties:
+        CFBundleDisplayName: Сейф
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [ru]
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: Ink }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Чтобы сканировать документы. Снимки остаются на телефоне.
+        NSFaceIDUsageDescription: Чтобы открывать сейф по лицу.
+  SeifTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SeifTests]
+    dependencies: [{ target: Seif }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+  SeifUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SeifUITests]
+    dependencies: [{ target: Seif }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+schemes:
+  Seif:
+    build: { targets: { Seif: all } }
+    test: { targets: [SeifTests, SeifUITests] }
