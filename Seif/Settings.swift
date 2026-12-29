@@ -36,9 +36,9 @@ struct Settings: View {
                 Button("Сменить пароль") { prompt = .change }
             }
             Section { Button { exporting = true } label: { row("Сохранить копию", last) }; Button { picking = true } label: { row("Восстановить из копии", "Документы добавятся к тем, что уже есть") } }
-                footer: { Text("Копия зашифрована вашим паролем. Если удалить приложение, документы останутся только в ней.") }
-            Section { Button("Закрыть сейф") { safe.lock() }; Button("Удалить всё", role: .destructive) { wiping = true } }
-                footer: { Text("Документы лежат только на этом телефоне. Скан не заменяет сам документ: примут ли его, решает тот, кто проверяет.") }
+                footer: { Text("Копия зашифрована вашим паролем. Если удалить приложение, документы останутся только в ней.").foregroundColor(.white.opacity(0.85)) }
+            Section { Button("Закрыть сейф") { safe.lock(quiet: true) }; Button(role: .destructive) { wiping = true } label: { Text("Удалить всё").foregroundColor(.bad) } }
+                footer: { Text("Документы лежат только на этом телефоне. Скан не заменяет сам документ: примут ли его, решает тот, кто проверяет.").foregroundColor(.white.opacity(0.85)) }
         }
         .foregroundColor(.text).scrollContentBackground(.hidden).background(Color.ink.ignoresSafeArea()).environment(\.colorScheme, .light)
         .navigationTitle("Настройки").navigationBarTitleDisplayMode(.inline).toolbarColorScheme(.dark, for: .navigationBar).toolbarBackground(Color.ink, for: .navigationBar)

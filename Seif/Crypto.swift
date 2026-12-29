@@ -46,7 +46,7 @@ enum Crypto {
     static func seal(_ data: Data, key: SymmetricKey, aad: String = "") throws -> Box {
         let iv = random(12)
         let sealed = try AES.GCM.seal(data, using: key, nonce: AES.GCM.Nonce(data: iv), authenticating: Data(aad.utf8))
-        return Box(iv: iv, ct: sealed.ciphertext + sealed.tag)
+        return Box(iv: iv, ct: Data(sealed.ciphertext) + sealed.tag)
     }
     static func open(_ box: Box, key: SymmetricKey, aad: String = "") throws -> Data {
         guard box.ct.count >= 16 else { throw SafeError.broken }

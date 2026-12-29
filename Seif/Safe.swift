@@ -21,6 +21,7 @@ struct Backup: Codable {
     @Published private(set) var docs: [Doc] = []
     @Published private(set) var meta: Meta?
     @Published var toast: String?
+    var quiet = false
 
     private var key: SymmetricKey?
     private let dir: URL, keys: KeyStore, cache = NSCache<NSString, UIImage>()
@@ -78,7 +79,8 @@ struct Backup: Codable {
         open(with: k)
     }
     private func open(with k: SymmetricKey) { key = k; load(); phase = .open }
-    func lock() { guard phase == .open else { return }; key = nil; docs = []; cache.removeAllObjects(); phase = .locked }
+    /// `quiet`: закрыли сами, поэтому сразу просить Face ID не нужно
+    func lock(quiet: Bool = false) { guard phase == .open else { return }; self.quiet = quiet; key = nil; docs = []; cache.removeAllObjects(); phase = .locked }
 
     func setFace(_ on: Bool, password: String = "") async throws {
         if !on { keys.clear(); update { $0.face = false }; return }

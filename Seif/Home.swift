@@ -23,7 +23,7 @@ struct Home: View {
                     }.padding(.horizontal, 18).padding(.bottom, 110).frame(maxWidth: 520).frame(maxWidth: .infinity)
                 }
             }
-            .background(Color.ink.ignoresSafeArea())
+            .background(Color.ink.ignoresSafeArea()).topBar()
             .safeAreaInset(edge: .bottom) {
                 Button { path.append(.kinds) } label: { Label("Сканировать документ", systemImage: "doc.viewfinder") }.buttonStyle(MainButton()).shadow(color: .black.opacity(0.25), radius: 14, y: 6).padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 8).frame(maxWidth: 520)
             }
@@ -95,7 +95,7 @@ struct DocView: View {
             }
             .background(Color.ink.ignoresSafeArea())
             .navigationTitle(d.title).navigationBarTitleDisplayMode(.inline).toolbarColorScheme(.dark, for: .navigationBar).toolbarBackground(Color.ink, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Изменить") { draft = Draft(doc: d) } } }
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button { draft = Draft(doc: d) } label: { Text("Изменить").foregroundColor(.white) } } }
             .fullScreenCover(isPresented: $full) { FullScreen(images: images, labels: d.type.sides, side: $side) }
             .fullScreenCover(item: $draft) { x in Editor(draft: x) { _ in draft = nil; if !safe.docs.contains(where: { $0.id == id }) { dismiss() } } }
         } else { Color.ink.ignoresSafeArea() }

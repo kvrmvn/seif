@@ -64,7 +64,7 @@ import XCTest
         XCTAssertThrowsError(try Safe.readBackup(Data("{}".utf8)))
         let key = Crypto.passwordKey("а", salt: Data([1]), iterations: 1000), box = try! Crypto.seal(Data("тайна".utf8), key: key, aad: "doc:1")
         XCTAssertThrowsError(try Crypto.open(box, key: key, aad: "doc:2"), "запись нельзя переставить на чужое место")
-        var broken = box; broken.ct[0] ^= 1; XCTAssertThrowsError(try Crypto.open(broken, key: key, aad: "doc:1"))
+        var broken = box; broken.ct[broken.ct.startIndex] ^= 1; XCTAssertThrowsError(try Crypto.open(broken, key: key, aad: "doc:1"))
     }
     /// Известный пример PBKDF2-HMAC-SHA256: password / salt / 4096
     func testKnownPBKDF2() { XCTAssertEqual(Crypto.passwordKey("password", salt: Data("salt".utf8), iterations: 4096).withUnsafeBytes { Data($0) }.map { String(format: "%02x", $0) }.joined(), "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a") }

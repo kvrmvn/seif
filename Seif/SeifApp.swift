@@ -50,6 +50,8 @@ struct Gate: View {
     @State private var busy = false
     @State private var picking = false
     @State private var backup: Backup?
+    @State private var asked = false
+    @Environment(\.scenePhase) private var scene
     @FocusState private var focus: Int?
 
     var body: some View {
@@ -63,7 +65,12 @@ struct Gate: View {
         .scrollDismissesKeyboard(.interactively).animation(.easeOut(duration: 0.2), value: focus)
         .overlay { if busy { ProgressView().tint(.white).controlSize(.large).padding(26).background(Color.deep, in: RoundedRectangle(cornerRadius: 18)) } }
         .disabled(busy)
-        .task { if safe.phase == .locked, safe.meta?.face == true { await face() } }
+        .topBar()
+        .task(id: scene) { // один раз за показ: окно Face ID само ненадолго убирает приложение с переднего плана
+            if scene == .background { asked = false; safe.quiet = false }
+            guard scene == .active, !asked, !safe.quiet, safe.phase == .locked, safe.meta?.face == true else { return }
+            asked = true; await face()
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.json]) { result in
             guard case .success(let url) = result else { return }
             do { let ok = url.startAccessingSecurityScopedResource(); defer { if ok { url.stopAccessingSecurityScopedResource() } }; backup = try Safe.readBackup(Data(contentsOf: url)); error = nil } catch { self.error = SafeError.notBackup.errorDescription }
@@ -94,7 +101,7 @@ struct Gate: View {
         secret("Ещё раз", $two, 2, new: true)
         note("Восстановить забытый пароль нельзя. Запишите его и храните отдельно от телефона.")
         Button("Создать сейф") {
-            if let weak = Safe.weakness(one) { error = weak } else if one != two { error = "Пароли не совпали." } else { run { try await safe.create(password: one) } }
+            if let weak = Safe.weakness(one) { error = weak; one = ""; two = "" } else if one != two { error = "Пароли не совпали."; two = "" } else { run { try await safe.create(password: one) } }
         }.buttonStyle(MainButton())
     }
     @ViewBuilder private var unlock: some View {

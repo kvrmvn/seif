@@ -42,9 +42,13 @@ enum Samples {
     private static func draw(_ tint: UIColor, _ body: (CGSize) -> Void) -> UIImage {
         let size = CGSize(width: 1200, height: 757), format = UIGraphicsImageRendererFormat(); format.scale = 1; format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            UIColor.white.setFill(); context.fill(CGRect(origin: .zero, size: size)); tint.withAlphaComponent(0.09).setFill(); context.fill(CGRect(origin: .zero, size: size))
+            UIColor.white.setFill(); context.fill(CGRect(origin: .zero, size: size)); tint.withAlphaComponent(0.09).setFill(); context.fill(CGRect(origin: .zero, size: size), blendMode: .normal)
             tint.withAlphaComponent(0.22).setStroke()
-            for k in 0..<40 { let p = UIBezierPath(); for i in 0...60 { let x = CGFloat(i) * 20, y = size.height / 2 + CGFloat(k - 20) * 28 + 70 * sin(x / 130 + CGFloat(k) / 3); i == 0 ? p.move(to: CGPoint(x: x, y: y)) : p.addLine(to: CGPoint(x: x, y: y)) }; p.stroke() }
+            for k in 0..<40 {
+                let p = UIBezierPath(), row = CGFloat(k), middle: CGFloat = size.height / 2 + (row - 20) * 28
+                for i in 0...60 { let x: CGFloat = CGFloat(i) * 20, wave: CGFloat = 70 * sin(x / 130 + row / 3), point = CGPoint(x: x, y: middle + wave); if i == 0 { p.move(to: point) } else { p.addLine(to: point) } }
+                p.stroke()
+            }
             body(size)
         }
     }

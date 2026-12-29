@@ -21,8 +21,8 @@ final class SeifUITests: XCTestCase {
     }
     func testScanFillsFields() {
         start("-demo", "-camera"); tap("Сканировать документ"); tap("Вид на жительство")
-        let number = app.textFields["field-number"]; XCTAssertTrue(number.waitForExistence(timeout: 60)); sleep(1); shot("8-scanned")
-        if (number.value as? String ?? "").isEmpty { number.tap(); number.typeText("AB1234567") }
+        let number = app.textFields["field-number"]; XCTAssertTrue(number.waitForExistence(timeout: 60)); XCTAssertTrue(app.staticTexts["Читаю документ"].waitForNonExistence(timeout: 60)); sleep(1); shot("8-scanned")
+        XCTAssertEqual(number.value as? String, "AB1234567", "номер прочитан со снимка"); XCTAssertEqual(app.textFields["field-person"].value as? String, "Anna Primerova")
         tap("Сохранить"); XCTAssertTrue(app.buttons["card"].waitForExistence(timeout: 8)); sleep(1); shot("9-saved")
         XCTAssertTrue(app.buttons["Номер: AB1234567"].exists)
     }
@@ -31,9 +31,8 @@ final class SeifUITests: XCTestCase {
         let one = app.secureTextFields["secret1"], two = app.secureTextFields["secret2"]; XCTAssertTrue(one.waitForExistence(timeout: 5))
         one.tap(); one.typeText("short"); app.swipeUp(); tap("Создать сейф"); XCTAssertTrue(app.staticTexts["error"].waitForExistence(timeout: 5)); shot("b-password")
         one.tap(); one.typeText("correct horse battery\n"); two.tap(); two.typeText("correct horse battery\n")
-        // первое поле очищается при повторном вводе, поэтому пароли совпадают
         app.swipeUp(); tap("Создать сейф"); XCTAssertTrue(app.buttons["Сканировать документ"].waitForExistence(timeout: 25)); shot("c-empty")
-        tap("Настройки"); app.swipeUp(); tap("Закрыть сейф")
-        XCTAssertTrue(app.buttons["Сканировать документ"].waitForExistence(timeout: 15), "вход по лицу сразу после запуска экрана")
+        tap("Настройки"); app.swipeUp(); tap("Закрыть сейф"); XCTAssertTrue(app.buttons["Открыть по Face ID"].waitForExistence(timeout: 8)); shot("d-locked")
+        tap("Открыть по Face ID"); XCTAssertTrue(app.buttons["Сканировать документ"].waitForExistence(timeout: 15))
     }
 }

@@ -29,8 +29,8 @@ struct Editor: View {
                 .background(Color.ink.ignoresSafeArea())
                 .navigationTitle(isNew ? doc.type.title : "Изменить").navigationBarTitleDisplayMode(.inline).toolbarColorScheme(.dark, for: .navigationBar).toolbarBackground(Color.ink, for: .navigationBar)
                 .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) { Button("Отмена") { if fresh.isEmpty && doc == draft.doc { done(nil) } else { leaving = true } } }
-                    if !images.allSatisfy({ $0 == nil }) { ToolbarItem(placement: .navigationBarTrailing) { Button("Сохранить", action: save).bold() } }
+                    ToolbarItem(placement: .navigationBarLeading) { Button { if fresh.isEmpty && doc == draft.doc { done(nil) } else { leaving = true } } label: { Text("Отмена").foregroundColor(.white) } }
+                    if !images.allSatisfy({ $0 == nil }) { ToolbarItem(placement: .navigationBarTrailing) { Button(action: save) { Text("Сохранить").bold().foregroundColor(.white) } } }
                 }
         }
         .overlay { if reading { VStack(spacing: 14) { ProgressView().tint(.white).controlSize(.large); Text("Читаю документ").font(.headline).foregroundColor(.white) }.padding(26).background(Color.deep, in: RoundedRectangle(cornerRadius: 20)) } }
@@ -118,7 +118,7 @@ struct DateField: View {
             Text(title).font(.subheadline).foregroundColor(.mute)
             HStack {
                 if let date = Day.iso.date(from: value) {
-                    DatePicker(title, selection: Binding(get: { date }, set: { value = Day.iso.string(from: $0) }), displayedComponents: .date).labelsHidden()
+                    DatePicker(title, selection: Binding(get: { date }, set: { value = Day.iso.string(from: $0) }), displayedComponents: .date).labelsHidden().fixedSize()
                     Spacer(); Button { value = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.mute) }.accessibilityLabel("Убрать дату")
                 } else { Button("Указать дату") { value = Day.iso.string(from: Date()) }.foregroundColor(.ink); Spacer() }
             }.field()

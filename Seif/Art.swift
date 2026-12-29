@@ -2,34 +2,49 @@ import SwiftUI
 
 /// Гильош: тонкие линии, какими защищают бланки документов
 struct Rosette: View {
+    private struct Ring { let radius: Double, wave: Double, petals: Double }
+    private static let rings = [Ring(radius: 88, wave: 9, petals: 12), Ring(radius: 66, wave: 13, petals: 9), Ring(radius: 43, wave: 17, petals: 7), Ring(radius: 23, wave: 9, petals: 5)]
+
+    /// Замкнутая волнистая линия вокруг центра, `shift` сдвигает волну
+    private static func line(_ ring: Ring, shift: Double, center: CGPoint, scale: Double) -> Path {
+        var path = Path()
+        for i in 0...240 {
+            let angle: Double = Double(i) / 240 * 2 * Double.pi
+            let distance: Double = (ring.radius + ring.wave * sin(ring.petals * angle + shift)) * scale
+            let point = CGPoint(x: center.x + CGFloat(distance * cos(angle)), y: center.y + CGFloat(distance * sin(angle)))
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        return path
+    }
     var body: some View {
         Canvas { context, size in
-            let s = min(size.width, size.height) / 200, center = CGPoint(x: size.width / 2, y: size.height / 2)
-            for (ring, (r, a, n)) in [(88.0, 9.0, 12.0), (66, 13, 9), (43, 17, 7), (23, 9, 5)].enumerated() {
-                for k in 0..<9 {
-                    var path = Path()
-                    for i in 0...240 {
-                        let t = Double(i) / 240 * 2 * .pi, q = (r + a * sin(n * t + Double(k) * 2 * .pi / 9)) * s, p = CGPoint(x: center.x + q * cos(t), y: center.y + q * sin(t))
-                        if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
-                    }
-                    context.stroke(path, with: .color(ring % 2 == 0 ? .pink : .sky), lineWidth: 0.55 * s)
-                }
+            let scale = Double(min(size.width, size.height)) / 200
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            for (n, ring) in Self.rings.enumerated() {
+                let color: Color = n % 2 == 0 ? .pink : .sky
+                for k in 0..<9 { context.stroke(Self.line(ring, shift: Double(k) * 2 * Double.pi / 9, center: center, scale: scale), with: .color(color), lineWidth: CGFloat(0.55 * scale)) }
             }
         }.aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
     }
 }
 
 struct Weave: View {
+    private static func line(_ k: Int, size: CGSize) -> Path {
+        var path = Path()
+        let row = Double(k)
+        for i in 0...80 {
+            let part: Double = Double(i) / 80
+            let x: Double = part * 320
+            let wave: Double = 26 * sin(x / 38 + row / 3) * cos(x / 90 + row / 11)
+            let y: Double = 100 + (row - 14) * 9 + wave
+            let point = CGPoint(x: CGFloat(part) * size.width, y: CGFloat(y / 200) * size.height)
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        return path
+    }
     var body: some View {
         Canvas { context, size in
-            for k in 0..<28 {
-                var path = Path()
-                for i in 0...80 {
-                    let u = Double(i) / 80, x = u * 320, y = 100 + Double(k - 14) * 9 + 26 * sin(x / 38 + Double(k) / 3) * cos(x / 90 + Double(k) / 11), p = CGPoint(x: u * size.width, y: y / 200 * size.height)
-                    if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
-                }
-                context.stroke(path, with: .color(k % 2 == 0 ? .pink : .sky), lineWidth: 0.8)
-            }
+            for k in 0..<28 { let color: Color = k % 2 == 0 ? .pink : .sky; context.stroke(Self.line(k, size: size), with: .color(color), lineWidth: 0.8) }
         }.background(Color.deep).accessibilityHidden(true)
     }
 }
@@ -106,6 +121,8 @@ struct RoundIcon: View {
     var body: some View { Image(systemName: name).font(.system(size: 18, weight: .semibold)).foregroundColor(.white).frame(width: 46, height: 46).background(Color.white.opacity(0.13), in: Circle()) }
 }
 extension View {
+    /// Содержимое прокручивается под строку состояния, а не поверх неё
+    func topBar() -> some View { overlay(alignment: .top) { Color.ink.ignoresSafeArea(edges: .top).frame(height: 0) } }
     func field() -> some View { padding(.horizontal, 16).frame(minHeight: 52).background(Color.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).foregroundColor(.text) }
     /// Белый лист, который продолжается вниз за край прокрутки
     func sheetBackground() -> some View { background(alignment: .top) { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.white).padding(.bottom, -1400) } }
