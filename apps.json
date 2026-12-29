@@ -1,0 +1,42 @@
+{
+  "name": "Сейф",
+  "subtitle": "Документы в телефоне",
+  "description": "Сканы документов с двух сторон: открыл, перевернул, посмотрел. Зашифрованы и лежат только на вашем iPhone.",
+  "iconURL": "https://raw.githubusercontent.com/kvrmvn/seif/main/Seif/Assets.xcassets/AppIcon.appiconset/icon.png",
+  "website": "https://github.com/kvrmvn/seif",
+  "tintColor": "2438D0",
+  "featuredApps": [
+    "com.kvrmvn.seif"
+  ],
+  "apps": [
+    {
+      "name": "Сейф",
+      "bundleIdentifier": "com.kvrmvn.seif",
+      "developerName": "kvrmvn",
+      "subtitle": "Документы, которые можно перевернуть",
+      "localizedDescription": "Отсканируйте ID-карту, права, вид на жительство или паспорт с двух сторон. Потом откройте карту, переверните её пальцем и скопируйте номер.\n\nПриложение само читает номер и срок из машинной зоны и предупреждает, когда документ истекает. Открывается по Face ID или паролю. Документы зашифрованы и никуда не отправляются.\n\nСкан не заменяет сам документ.",
+      "iconURL": "https://raw.githubusercontent.com/kvrmvn/seif/main/Seif/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "tintColor": "2438D0",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "1",
+          "date": "2026-12-29",
+          "localizedDescription": "Первая версия.",
+          "downloadURL": "https://github.com/kvrmvn/seif/releases/download/v1.0/Seif.ipa",
+          "size": 954747,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Чтобы сканировать документы. Снимки остаются на телефоне.",
+          "NSFaceIDUsageDescription": "Чтобы открывать сейф по лицу."
+        }
+      }
+    }
+  ],
+  "news": []
+}
