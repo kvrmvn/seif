@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen && xcodegen generate
+      - run: .github/xcodegen.sh
       - name: Проверки в симуляторе
         run: |
           mkdir -p out; set -o pipefail
@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen && xcodegen generate
+      - run: .github/xcodegen.sh
       - name: Сборка без подписи (подписывает AltStore вашим Apple ID)
         run: |
           set -o pipefail; mkdir -p out/Payload
