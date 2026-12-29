@@ -11,7 +11,12 @@ struct Editor: View {
     @State private var fresh: [Int: UIImage] = [:]
     @State private var side = 0
     @State private var target: Int? // какую сторону снимаем; nil: обе подряд
-    @State private var camera = false, library = false, reading = false, asked = false, deleting = false, leaving = false
+    @State private var camera = false
+    @State private var library = false
+    @State private var reading = false
+    @State private var asked = false
+    @State private var deleting = false
+    @State private var leaving = false
     @State private var picked: [PhotosPickerItem] = []
 
     init(draft: Draft, done: @escaping (Doc?) -> Void) { self.draft = draft; self.done = done; _doc = State(initialValue: draft.doc) }

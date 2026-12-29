@@ -65,7 +65,7 @@ private struct Lift: ButtonStyle { func makeBody(configuration: Configuration) -
 struct Kinds: View {
     var pick: (Kind) -> Void
     var body: some View {
-        ScrollView { VStack(spacing: 10) { ForEach(Kind.allCases) { k in Button { pick(k) } label: { HStack { Text(k.title).font(.system(size: 18, weight: .semibold)); Spacer(); Image(systemName: "chevron.right").font(.footnote.weight(.bold)).opacity(0.6) }.padding(.horizontal, 18).frame(minHeight: 66).foregroundColor(k.textColor).background(k.color, in: RoundedRectangle(cornerRadius: 16, style: .continuous)) } } }.padding(18).frame(maxWidth: 520).frame(maxWidth: .infinity) }
+        ScrollView { VStack(spacing: 10) { ForEach(Kind.allCases, id: \.self) { k in Button { pick(k) } label: { HStack { Text(k.title).font(.system(size: 18, weight: .semibold)); Spacer(); Image(systemName: "chevron.right").font(.footnote.weight(.bold)).opacity(0.6) }.padding(.horizontal, 18).frame(minHeight: 66).foregroundColor(k.textColor).background(k.color, in: RoundedRectangle(cornerRadius: 16, style: .continuous)) } } }.padding(18).frame(maxWidth: 520).frame(maxWidth: .infinity) }
             .background(Color.ink.ignoresSafeArea()).navigationTitle("Что сканируем").navigationBarTitleDisplayMode(.inline).toolbarColorScheme(.dark, for: .navigationBar).toolbarBackground(Color.ink, for: .navigationBar)
     }
 }
@@ -82,7 +82,7 @@ struct DocView: View {
 
     var body: some View {
         if let d = safe.docs.first(where: { $0.id == id }) {
-            let images = d.sides.map(safe.image)
+            let images = d.sides.map { safe.image($0) }
             ScrollView {
                 VStack(spacing: 18) {
                     FlipCard(images: images, labels: d.type.sides, side: $side, onEmpty: { draft = Draft(doc: d, scan: $0) }).frame(maxHeight: 460).shadow(color: Color(hex: 0x060C4A).opacity(0.5), radius: 20, y: 12).padding(.horizontal, 18).padding(.top, 10)

@@ -35,7 +35,7 @@ enum Crypto {
         var out = [UInt8](repeating: 0, count: 32)
         let status = pass.withUnsafeBufferPointer { p in
             p.withMemoryRebound(to: CChar.self) {
-                CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), $0.baseAddress, pass.count, saltBytes, saltBytes.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(iterations), &out, out.count)
+                CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), $0.baseAddress, pass.count, saltBytes, saltBytes.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(iterations), &out, 32)
             }
         }
         precondition(status == kCCSuccess)

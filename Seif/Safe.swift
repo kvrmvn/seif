@@ -108,7 +108,7 @@ struct Backup: Codable {
     private func load() {
         guard let key else { return }
         var bad = 0
-        docs = list("docs").compactMap { id in
+        docs = list("docs").compactMap { id -> Doc? in
             guard let data = try? Crypto.open(box("docs/\(id).json"), key: key, aad: "doc:" + id), var d = try? JSONDecoder().decode(Doc.self, from: data) else { bad += 1; return nil }
             d.id = id; return d
         }.sorted { $0.created < $1.created }

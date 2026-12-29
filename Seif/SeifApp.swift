@@ -44,7 +44,11 @@ struct Toast: View {
 struct Gate: View {
     @EnvironmentObject var safe: Safe
     @State private var step = 0
-    @State private var one = "", two = "", error: String?, busy = false, picking = false
+    @State private var one = ""
+    @State private var two = ""
+    @State private var error: String?
+    @State private var busy = false
+    @State private var picking = false
     @State private var backup: Backup?
     @FocusState private var focus: Int?
 

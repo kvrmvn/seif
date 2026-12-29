@@ -21,7 +21,7 @@ enum Field: String, CaseIterable {
     var isCode: Bool { ![.person, .company].contains(self) }
 }
 
-enum Kind: String, Codable, CaseIterable, Identifiable {
+enum Kind: String, Codable, CaseIterable {
     case id, licence, residence, passport, car, insurance, other
     var title: String {
         switch self {

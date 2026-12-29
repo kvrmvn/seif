@@ -21,7 +21,9 @@ struct Exporter: ViewModifier {
 
 struct Settings: View {
     @EnvironmentObject var safe: Safe
-    @State private var exporting = false, picking = false, wiping = false
+    @State private var exporting = false
+    @State private var picking = false
+    @State private var wiping = false
     @State private var prompt: Prompt?
     @State private var backup: Backup?
     enum Prompt: Int, Identifiable { case face, change, restore; var id: Int { rawValue } }
@@ -30,7 +32,7 @@ struct Settings: View {
         List {
             Section {
                 Toggle(isOn: Binding(get: { safe.meta?.face ?? false }, set: { if $0 { prompt = .face } else { Task { try? await safe.setFace(false) } } })) { row("Открывать по Face ID", "Или по Touch ID и коду телефона") }
-                Picker("Закрывать, когда ушли", selection: Binding(get: { safe.meta?.lock ?? 60 }, set: safe.setLock)) { Text("сразу").tag(0); Text("через минуту").tag(60); Text("через 5 минут").tag(300) }
+                Picker("Закрывать, когда ушли", selection: Binding(get: { safe.meta?.lock ?? 60 }, set: { safe.setLock($0) })) { Text("сразу").tag(0); Text("через минуту").tag(60); Text("через 5 минут").tag(300) }
                 Button("Сменить пароль") { prompt = .change }
             }
             Section { Button { exporting = true } label: { row("Сохранить копию", last) }; Button { picking = true } label: { row("Восстановить из копии", "Документы добавятся к тем, что уже есть") } }
@@ -64,7 +66,9 @@ struct Say: LocalizedError { let errorDescription: String?; init(_ s: String) { 
 struct Ask: View {
     @Environment(\.dismiss) private var dismiss
     let title: String, labels: [String], action: ([String]) async throws -> Void
-    @State private var values = ["", "", ""], error: String?, busy = false
+    @State private var values = ["", "", ""]
+    @State private var error: String?
+    @State private var busy = false
     var body: some View {
         NavigationStack {
             ScrollView { VStack(alignment: .leading, spacing: 16) {
